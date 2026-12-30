@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import rate_limit
 from app.core.db import get_db
 from app.deps import get_current_user
 from app.models.case import Case
@@ -42,6 +43,12 @@ def start_game(data: NewGame, user: User = Depends(get_current_user), db: Sessio
     if game:
         return to_out(game)
 
+    # Only new cases count; resuming one costs nothing.
+    rate_limit.hit(
+        db,
+        (f"case:{user.id}", rate_limit.CASES_PER_USER_HOUR),
+        ("case:all", rate_limit.CASES_TOTAL_DAY),
+    )
     try:
         bible, source = new_case(data.difficulty)
     except LLMError as err:

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.games import own_game
 from app.config import settings
+from app.core import rate_limit
 from app.core.db import get_db
 from app.models.game import Game
 from app.models.message import CharacterNotes, ChatMessage
@@ -89,6 +90,13 @@ def ask(data: Question, game: Game = Depends(own_game), db: Session = Depends(ge
     past = history(db, game.id)
     if len(past) >= 200:
         raise HTTPException(429, "You have used every question for this case.")
+
+    rate_limit.hit(
+        db,
+        (f"ask-minute:{game.user_id}", rate_limit.QUESTIONS_PER_USER_MINUTE),
+        (f"ask-day:{game.user_id}", rate_limit.QUESTIONS_PER_USER_DAY),
+        ("ask:all", rate_limit.QUESTIONS_TOTAL_DAY),
+    )
 
     bible = CaseBible.model_validate(game.case.bible)
     # The culprit, motive, method and secrets are left out, so the model cannot leak them.
