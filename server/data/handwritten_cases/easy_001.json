@@ -1,0 +1,39 @@
+{
+  "title": "The Missing Ledger at Ravenwood Study",
+  "story": [
+    "At 8:45 p.m., the house lights flickered during a heavy thunderstorm, and Ada stepped into the hallway to check the fuse box. Bruno remained in the study alone with the locked oak desk, claiming he never left his armchair while reading the evening papers.",
+    "By 9:15 p.m., when the study lamp was switched back on, the brass lock had been pried open and the financial ledger was gone. Clara insists she heard footsteps on the back stairs at 9:10 p.m., yet the hallway floorboards outside the study only creaked at 9:22 p.m. Someone is lying about where they stood when the ledger disappeared."
+  ],
+  "suspects": [
+    {"name": "Ada", "role": "Housekeeper", "alibi": "At the fuse box in the hallway", "secret": "She had been reading the family's letters", "lies_about": "How long the fuse took to fix"},
+    {"name": "Bruno", "role": "Bookkeeper", "alibi": "Says he never left his armchair", "secret": "He changed figures in the ledger", "lies_about": "Staying in the study"},
+    {"name": "Clara", "role": "Niece of the owner", "alibi": "In her room above the back stairs", "secret": "She owes money to a friend", "lies_about": "Being asleep before the storm"}
+  ],
+  "key_clues": [
+    {"text": "8:45 p.m. — Storm cuts power; Ada checks fuse box.", "important": false},
+    {"text": "9:10 p.m. — Clara reports footsteps on back stairs.", "important": false},
+    {"text": "9:15 p.m. — Missing ledger discovered in study.", "important": true},
+    {"text": "9:22 p.m. — Hallway floorboards creak outside study.", "important": false}
+  ],
+  "initial_timeline": [
+    {"time": "8:45 p.m.", "event": "Power flickers; Ada checks fuse box"},
+    {"time": "9:15 p.m.", "event": "Missing ledger discovered in study"},
+    {"time": "9:22 p.m.", "event": "Hallway floorboards creak outside"}
+  ],
+  "culprit": "Bruno",
+  "motive": "The ledger showed the money he had taken.",
+  "method": "He pried the desk open in the dark and hid the ledger by way of the back stairs.",
+  "true_timeline": [
+    {"time": "8:45 p.m.", "event": "Power flickers and Ada leaves for the fuse box"},
+    {"time": "8:55 p.m.", "event": "Bruno pries open the desk with a letter opener"},
+    {"time": "9:10 p.m.", "event": "Bruno goes down the back stairs to hide the ledger"},
+    {"time": "9:15 p.m.", "event": "The lamp comes on and the ledger is found missing"},
+    {"time": "9:22 p.m.", "event": "Ada returns along the hallway"}
+  ],
+  "solution_evidence": [
+    "The letter opener beside Bruno's armchair has a bent tip that matches the marks on the lock.",
+    "Mud from the back stairs is on Bruno's slippers, although he says he never left his chair.",
+    "Ada was in the hallway and saw nobody use the front study door; the other door leads to the back stairs."
+  ],
+  "red_herrings": ["Clara has an unpaid debt and was awake during the storm."]
+}
