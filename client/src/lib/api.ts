@@ -1,4 +1,5 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// Requests go to this website, and next.config.js passes them on to the server.
+const API_URL = "/api";
 
 export type User = { id: number; name: string; email: string };
 
@@ -25,9 +26,11 @@ async function request<T>(path: string, method: "GET" | "POST" | "PUT", body?: u
     const data = await res.json().catch(() => null);
     const detail = data?.detail;
     // FastAPI sends validation errors as a list, other errors as text.
+    // A 500 without details usually means the website could not reach the server.
+    const fallback = res.status >= 500 ? "Can’t reach the server. Is the backend running?" : "Something went wrong. Try again.";
     const message = Array.isArray(detail)
       ? detail.map((d) => `${d.loc?.at(-1)}: ${d.msg}`).join(". ")
-      : detail ?? "Something went wrong. Try again.";
+      : detail ?? fallback;
     throw new ApiError(message, res.status);
   }
 
