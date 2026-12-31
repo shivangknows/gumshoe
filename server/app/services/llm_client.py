@@ -1,6 +1,8 @@
 import json
 import logging
 import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 import httpx
 
@@ -17,11 +19,32 @@ class LLMError(Exception):
     pass
 
 
+_deadline: ContextVar[float | None] = ContextVar("llm_deadline", default=None)
+
+
+@contextmanager
+def time_limit(seconds: float):
+    """All AI calls made inside this block, retries included, share this much time."""
+    token = _deadline.set(time.monotonic() + seconds)
+    try:
+        yield
+    finally:
+        _deadline.reset(token)
+
+
+def _time_left() -> float:
+    deadline = _deadline.get()
+    return float("inf") if deadline is None else deadline - time.monotonic()
+
+
 def _send(system: str, user: str) -> httpx.Response:
     """Post the prompt, retrying and switching model while the service is busy."""
     problem = "no reply"
     for model in dict.fromkeys([settings.llm_model, *BACKUP_MODELS]):
         for wait in (3, 8, 0):
+            left = _time_left()
+            if left < 2:
+                raise LLMError(f"The AI service took too long. Last problem: {problem}")
             try:
                 res = httpx.post(
                     settings.llm_base_url.rstrip("/") + "/chat/completions",
@@ -31,7 +54,7 @@ def _send(system: str, user: str) -> httpx.Response:
                         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                         "response_format": {"type": "json_object"},
                     },
-                    timeout=120,
+                    timeout=min(60, left),
                 )
             except httpx.HTTPError as err:
                 problem = f"{type(err).__name__}: {err}"
@@ -45,7 +68,7 @@ def _send(system: str, user: str) -> httpx.Response:
                 if res.status_code not in BUSY:
                     raise LLMError(problem)
             log.warning("%s is unavailable, %s", model, "trying again" if wait else "moving on")
-            time.sleep(wait)
+            time.sleep(max(0, min(wait, _time_left())))
     raise LLMError(problem)
 
 

@@ -6,12 +6,14 @@ from pydantic import ValidationError
 from app.config import settings
 from app.schemas.case_bible import CaseBible
 from app.services.case_validator import SUSPECTS, check_rules, check_solvable
-from app.services.llm_client import LLMError, ask_json
+from app.services.llm_client import LLMError, ask_json, time_limit
 
 ROOT = Path(__file__).resolve().parents[2]
 PROMPT = (ROOT / "app" / "prompts" / "case_generation.md").read_text(encoding="utf-8")
 HANDWRITTEN = ROOT / "data" / "handwritten_cases" / "easy_001.json"
 log = logging.getLogger("uvicorn.error")
+# The website's proxy gives up after 120 seconds, so answer before that.
+TIME_LIMIT = 90
 
 
 def generate(difficulty: str) -> CaseBible:
@@ -37,7 +39,8 @@ def new_case(difficulty: str) -> tuple[CaseBible, str]:
     """Returns (case, source). Easy falls back to the handwritten case."""
     if settings.llm_api_key:
         try:
-            return generate(difficulty), "ai"
+            with time_limit(TIME_LIMIT):
+                return generate(difficulty), "ai"
         except LLMError as err:
             log.warning("Case generation failed: %s", err)
             if difficulty != "easy":
