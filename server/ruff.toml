@@ -1,0 +1,16 @@
+line-length = 120
+target-version = "py313"
+
+[lint]
+# E,F: errors  B: likely bugs  S: security (the Bandit rules)
+select = ["E", "F", "B", "S"]
+# Style only: long lines, and re-raising inside "except".
+ignore = ["E501", "B904"]
+
+[lint.flake8-bugbear]
+# FastAPI expects these calls as argument defaults.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Cookie"]
+
+[lint.per-file-ignores]
+# Tests use assert and made-up passwords on purpose.
+"tests/**" = ["S101", "S105", "S106", "S107"]
