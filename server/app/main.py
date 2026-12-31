@@ -1,21 +1,11 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, chat, games
 from app.config import settings
-from app.core.db import Base, engine
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Creates missing tables. Move to Alembic once the tables start changing.
-    Base.metadata.create_all(engine)
-    yield
-
-
-app = FastAPI(title="Gumshoe API", lifespan=lifespan)
+# Tables are created and changed by Alembic: run "alembic upgrade head".
+app = FastAPI(title="Gumshoe API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
@@ -26,3 +16,9 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(games.router)
 app.include_router(chat.router)
+
+
+@app.get("/health")
+def health():
+    # No database query, so frequent checks don't keep the database awake.
+    return {"status": "ok"}
